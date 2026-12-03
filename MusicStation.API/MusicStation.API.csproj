@@ -10,4 +10,11 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\MusicStation.Application\MusicStation.Application.csproj" />
+    <ProjectReference Include="..\MusicStation.Infrastructure\MusicStation.Infrastructure.csproj" />
+    <ProjectReference Include="..\MusicStation.Contracts\MusicStation.Contracts.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.11" PrivateAssets="all" />
+  </ItemGroup>
+
 </Project>

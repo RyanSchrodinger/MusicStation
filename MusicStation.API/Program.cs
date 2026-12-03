@@ -1,6 +1,11 @@
+using MusicStation.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// A API centraliza o acesso ao banco de dados.
+var conexao = builder.Configuration.GetConnectionString("MusicStation")
+    ?? throw new InvalidOperationException("Configure a conexão MusicStation por User Secrets ou variável de ambiente.");
+builder.Services.AdicionarInfraestrutura(conexao);
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
