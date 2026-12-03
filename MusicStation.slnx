@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="MusicStation.Application/MusicStation.Application.csproj" />
+  <Project Path="MusicStation.Contracts/MusicStation.Contracts.csproj" />
+  <Project Path="MusicStation.Domain/MusicStation.Domain.csproj" />
+  <Project Path="MusicStation.Infrastructure/MusicStation.Infrastructure.csproj" />
+</Solution>
