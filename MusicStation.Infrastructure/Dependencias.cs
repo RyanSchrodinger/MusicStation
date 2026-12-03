@@ -1,4 +1,7 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
+using MusicStation.Infrastructure.Identidade.Autorizacao;
+using MusicStation.Domain.Seguranca;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MusicStation.Infrastructure.Identidade;
@@ -26,6 +29,16 @@ public static class Dependencias
         .AddEntityFrameworkStores<MusicStationDbContext>()
         .AddUserValidator<ValidadorNomeUsuario>()
         .AddDefaultTokenProviders();
+
+        services.AddAuthorization(options =>
+        {
+            foreach (var permissao in PermissoesSistema.Todas)
+                options.AddPolicy(permissao, policy => policy
+                    .RequireAuthenticatedUser()
+                    .AddRequirements(new RequisitoPermissao(permissao)));
+        });
+        services.AddScoped<IAuthorizationHandler, VerificadorPermissao>();
+        services.AddScoped<InicializadorCargos>();
 
         return services;
     }
