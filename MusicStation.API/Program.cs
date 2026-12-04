@@ -13,6 +13,17 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+// Inicialização explícita, somente em desenvolvimento.
+if (args.Contains("--inicializar-banco"))
+{
+    if (!app.Environment.IsDevelopment())
+        throw new InvalidOperationException("Inicialização permitida apenas em desenvolvimento.");
+
+    await using var escopo = app.Services.CreateAsyncScope();
+    await InicializacaoBanco.ExecutarAsync(escopo.ServiceProvider, app.Configuration);
+    return;
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

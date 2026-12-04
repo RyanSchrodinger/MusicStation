@@ -13,6 +13,7 @@ public static class Dependencias
 {
     public static IServiceCollection AdicionarInfraestrutura(this IServiceCollection services, string conexao)
     {
+        services.AddDataProtection();
         services.AddDbContext<MusicStationDbContext>(options =>
             options.UseSqlServer(conexao, sql => sql.EnableRetryOnFailure()));
 

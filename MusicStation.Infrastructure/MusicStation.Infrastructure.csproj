@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
     <ProjectReference Include="..\MusicStation.Domain\MusicStation.Domain.csproj" />
     <ProjectReference Include="..\MusicStation.Application\MusicStation.Application.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.11" />
