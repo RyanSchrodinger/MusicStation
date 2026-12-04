@@ -163,6 +163,42 @@ namespace MusicStation.Infrastructure.Persistencia.Migrations
                     b.ToTable("Clientes", (string)null);
                 });
 
+            modelBuilder.Entity("MusicStation.Infrastructure.Identidade.Sessao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ExpiraEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("RevogadaEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SeloSeguranca")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("Sessoes", (string)null);
+                });
+
             modelBuilder.Entity("MusicStation.Infrastructure.Identidade.Usuario", b =>
                 {
                     b.Property<Guid>("Id")
@@ -308,6 +344,15 @@ namespace MusicStation.Infrastructure.Persistencia.Migrations
                         .WithOne()
                         .HasForeignKey("MusicStation.Domain.Usuarios.Cliente", "UsuarioId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MusicStation.Infrastructure.Identidade.Sessao", b =>
+                {
+                    b.HasOne("MusicStation.Infrastructure.Identidade.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 #pragma warning restore 612, 618

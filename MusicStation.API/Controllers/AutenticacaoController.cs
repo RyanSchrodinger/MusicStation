@@ -9,7 +9,7 @@ namespace MusicStation.API.Controllers;
 
 [ApiController]
 [Route("api/autenticacao")]
-public sealed class AutenticacaoController(IAutenticacaoService servico, EmissorToken emissor) : ControllerBase
+public sealed class AutenticacaoController(IAutenticacaoService servico, EmissorToken emissor, ISessaoService sessoes) : ControllerBase
 {
     [AllowAnonymous]
     [HttpPost("cadastro")]
@@ -26,8 +26,33 @@ public sealed class AutenticacaoController(IAutenticacaoService servico, Emissor
     {
         var conta = await servico.EntrarAsync(dados.Identificador, dados.Senha);
         if (conta is null) return Unauthorized(new ProblemDetails { Title = "Credenciais invalidas ou conta indisponivel." });
-        var (token, expira) = emissor.Emitir(conta);
-        return Ok(new LoginResposta(token, expira, Mapear(conta)));
+        var sessao = await sessoes.CriarAsync(conta.Id);
+        return sessao is null ? Unauthorized() : Responder(sessao);
+    }
+
+    [AllowAnonymous]
+    [HttpPost("renovar")]
+    public async Task<IActionResult> Renovar(RenovarRequisicao dados)
+    {
+        var sessao = await sessoes.RenovarAsync(dados.RefreshToken);
+        return sessao is null ? Unauthorized() : Responder(sessao);
+    }
+
+    [Authorize]
+    [HttpPost("sair")]
+    public async Task<IActionResult> Sair()
+    {
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ||
+            !Guid.TryParse(User.FindFirstValue("sid"), out var sessaoId)) return Unauthorized();
+        await sessoes.RevogarAsync(id, sessaoId);
+        return NoContent();
+    }
+
+    private IActionResult Responder(SessaoEmitida sessao)
+    {
+        Response.Headers["Cache-Control"] = "no-store";
+        var (token, expira) = emissor.Emitir(sessao.Conta, sessao.Id);
+        return Ok(new LoginResposta(token, expira, Mapear(sessao.Conta), sessao.RefreshToken, sessao.ExpiraEmUtc));
     }
 
     [Authorize]

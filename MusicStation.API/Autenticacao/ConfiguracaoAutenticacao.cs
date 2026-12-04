@@ -19,6 +19,7 @@ public static class ConfiguracaoAutenticacao
         services.AddHttpContextAccessor();
         services.AddIdentityCore<Usuario>().AddSignInManager();
         services.AddScoped<IAutenticacaoService, AutenticacaoService>();
+        services.AddScoped<ISessaoService, SessaoService>();
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
         {
             options.MapInboundClaims = false;
@@ -37,8 +38,10 @@ public static class ConfiguracaoAutenticacao
                 OnTokenValidated = async contexto =>
                 {
                     var id = contexto.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                    var servico = contexto.HttpContext.RequestServices.GetRequiredService<IAutenticacaoService>();
-                    if (!Guid.TryParse(id, out var guid) || await servico.ObterAsync(guid) is null)
+                    var sid = contexto.Principal?.FindFirst("sid")?.Value;
+                    var servico = contexto.HttpContext.RequestServices.GetRequiredService<ISessaoService>();
+                    if (!Guid.TryParse(id, out var guid) || !Guid.TryParse(sid, out var sessaoId) ||
+                        !await servico.ValidaAsync(guid, sessaoId))
                         contexto.Fail("Conta indisponivel.");
                 }
             };
