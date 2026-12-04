@@ -1,4 +1,5 @@
 using MusicStation.Infrastructure;
+using MusicStation.API.Autenticacao;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -6,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 var conexao = builder.Configuration.GetConnectionString("MusicStation")
     ?? throw new InvalidOperationException("Configure a conexão MusicStation por User Secrets ou variável de ambiente.");
 builder.Services.AdicionarInfraestrutura(conexao);
+builder.Services.AdicionarAutenticacaoMusicStation(builder.Configuration);
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -32,6 +34,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
