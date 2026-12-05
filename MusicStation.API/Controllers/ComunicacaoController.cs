@@ -64,6 +64,10 @@ public sealed class ComunicacaoController(MusicStationDbContext db, IHubContext<
         return Ok(mensagem);
     }
 
+    [HttpGet("notificacoes/nao-lidas")]
+    public async Task<IActionResult> NaoLidas() => Ok(await db.Set<Notificacao>()
+        .CountAsync(n => n.UsuarioId == UsuarioId && n.LidaEmUtc == null));
+
     [HttpGet("notificacoes")]
     public async Task<IActionResult> Notificacoes(int pagina = 1) => Ok(await db.Set<Notificacao>().AsNoTracking()
         .Where(n => n.UsuarioId == UsuarioId).OrderByDescending(n => n.CriadoEmUtc).ThenBy(n => n.Id)

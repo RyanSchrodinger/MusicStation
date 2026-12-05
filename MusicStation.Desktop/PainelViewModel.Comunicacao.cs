@@ -22,7 +22,7 @@ public sealed partial class PainelViewModel
     public string BuscaContato { get; set; } = "";
     public string TextoMensagem { get; set; } = "";
     public string EstadoChat { get; private set; } = "";
-    public int NaoLidas => Notificacoes.Count(n => n.LidaEmUtc is null);
+    public int NaoLidas { get; private set; }
     public ICommand BuscarContatos { get; private set; } = null!;
     public ICommand CriarConversa { get; private set; } = null!;
     public ICommand AbrirConversa { get; private set; } = null!;
@@ -52,11 +52,12 @@ public sealed partial class PainelViewModel
         Conversas = dados.Select(c => { var outro = c.Usuario1Id == id ? c.Usuario2Id : c.Usuario1Id; return new ConversaLinha(c.Id, Contatos.FirstOrDefault(x => x.Id == outro)?.NomeCompleto ?? outro.ToString()); }).ToArray();
         ConversaSelecionada = Conversas.FirstOrDefault(c => c.Id == selecionada);
         Notificacoes = await api.GetFromJsonAsync<NotificacaoDto[]>("api/comunicacao/notificacoes") ?? [];
+        NaoLidas = await api.GetFromJsonAsync<int>("api/comunicacao/notificacoes/nao-lidas");
         await ConsultarMensagens();
     }
     private async Task ConsultarMensagens()
     {
         MensagensChat = ConversaSelecionada is null ? [] : (await api.GetFromJsonAsync<MensagemDto[]>($"api/comunicacao/conversas/{ConversaSelecionada.Id}/mensagens") ?? []).Reverse().Select(m => new MensagemLinha(m.RemetenteId == sessao!.Conta.Id ? "Você" : "Contato", m.Conteudo, m.CriadoEmUtc.ToLocalTime().ToString("dd/MM HH:mm"))).ToArray();
     }
-    private void LimparChat() { Conversas = []; MensagensChat = []; Notificacoes = []; Contatos = []; ContatoSelecionado = null; ConversaSelecionada = null; NotificacaoSelecionada = null; TextoMensagem = BuscaContato = EstadoChat = ""; }
+    private void LimparChat() { NaoLidas = 0; Conversas = []; MensagensChat = []; Notificacoes = []; Contatos = []; ContatoSelecionado = null; ConversaSelecionada = null; NotificacaoSelecionada = null; TextoMensagem = BuscaContato = EstadoChat = ""; }
 }
