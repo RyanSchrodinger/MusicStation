@@ -519,6 +519,268 @@ namespace MusicStation.Infrastructure.Persistencia.Migrations
                     b.ToTable("Pedidos", (string)null);
                 });
 
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Avaliacao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AutorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Conteudo")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<Guid?>("ContratacaoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CriadoEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Nota")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("PedidoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContratacaoId");
+
+                    b.HasIndex("PedidoId");
+
+                    b.HasIndex("AutorId", "ContratacaoId")
+                        .IsUnique()
+                        .HasFilter("[ContratacaoId] IS NOT NULL");
+
+                    b.HasIndex("AutorId", "PedidoId")
+                        .IsUnique()
+                        .HasFilter("[PedidoId] IS NOT NULL");
+
+                    b.ToTable("Avaliacoes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Avaliacoes_Valido", "[Nota] BETWEEN 1 AND 5 AND (CASE WHEN [ContratacaoId] IS NULL THEN 0 ELSE 1 END + CASE WHEN [PedidoId] IS NULL THEN 0 ELSE 1 END) = 1");
+                        });
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Comentario", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AutorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Conteudo")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTime>("CriadoEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Oculto")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("PublicacaoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AutorId");
+
+                    b.HasIndex("PublicacaoId");
+
+                    b.ToTable("Comentarios", (string)null);
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Conversa", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CriadoEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("Usuario1Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("Usuario2Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Usuario2Id");
+
+                    b.HasIndex("Usuario1Id", "Usuario2Id")
+                        .IsUnique();
+
+                    b.ToTable("Conversas", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Conversas_Valido", "[Usuario1Id] <> [Usuario2Id]");
+                        });
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Curtida", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CriadoEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PublicacaoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("PublicacaoId", "UsuarioId")
+                        .IsUnique();
+
+                    b.ToTable("Curtidas", (string)null);
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Denuncia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AutorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ComentarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CriadoEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid?>("PublicacaoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Resolvida")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AutorId");
+
+                    b.HasIndex("ComentarioId");
+
+                    b.HasIndex("PublicacaoId");
+
+                    b.ToTable("Denuncias", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Denuncias_Valido", "(CASE WHEN [PublicacaoId] IS NULL THEN 0 ELSE 1 END + CASE WHEN [ComentarioId] IS NULL THEN 0 ELSE 1 END) = 1");
+                        });
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Mensagem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Conteudo")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<Guid>("ConversaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CriadoEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("LidaEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("RemetenteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RemetenteId");
+
+                    b.HasIndex("ConversaId", "CriadoEmUtc");
+
+                    b.ToTable("Mensagens", (string)null);
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Notificacao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Conteudo")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTime>("CriadoEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("LidaEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "LidaEmUtc");
+
+                    b.ToTable("Notificacoes", (string)null);
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Publicacao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AutorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Conteudo")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTime>("CriadoEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Oculta")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AutorId");
+
+                    b.ToTable("Publicacoes", (string)null);
+                });
+
             modelBuilder.Entity("MusicStation.Domain.Perfis.Banda", b =>
                 {
                     b.Property<Guid>("Id")
@@ -919,6 +1181,122 @@ namespace MusicStation.Infrastructure.Persistencia.Migrations
                     b.HasOne("MusicStation.Domain.Perfis.Empresa", null)
                         .WithMany()
                         .HasForeignKey("EmpresaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Avaliacao", b =>
+                {
+                    b.HasOne("MusicStation.Infrastructure.Identidade.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("AutorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MusicStation.Domain.Comercial.Contratacao", null)
+                        .WithMany()
+                        .HasForeignKey("ContratacaoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MusicStation.Domain.Comercial.Pedido", null)
+                        .WithMany()
+                        .HasForeignKey("PedidoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Comentario", b =>
+                {
+                    b.HasOne("MusicStation.Infrastructure.Identidade.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("AutorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MusicStation.Domain.Interacao.Publicacao", null)
+                        .WithMany()
+                        .HasForeignKey("PublicacaoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Conversa", b =>
+                {
+                    b.HasOne("MusicStation.Infrastructure.Identidade.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("Usuario1Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MusicStation.Infrastructure.Identidade.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("Usuario2Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Curtida", b =>
+                {
+                    b.HasOne("MusicStation.Domain.Interacao.Publicacao", null)
+                        .WithMany()
+                        .HasForeignKey("PublicacaoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MusicStation.Infrastructure.Identidade.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Denuncia", b =>
+                {
+                    b.HasOne("MusicStation.Infrastructure.Identidade.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("AutorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MusicStation.Domain.Interacao.Comentario", null)
+                        .WithMany()
+                        .HasForeignKey("ComentarioId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MusicStation.Domain.Interacao.Publicacao", null)
+                        .WithMany()
+                        .HasForeignKey("PublicacaoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Mensagem", b =>
+                {
+                    b.HasOne("MusicStation.Domain.Interacao.Conversa", null)
+                        .WithMany()
+                        .HasForeignKey("ConversaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MusicStation.Infrastructure.Identidade.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("RemetenteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Notificacao", b =>
+                {
+                    b.HasOne("MusicStation.Infrastructure.Identidade.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Interacao.Publicacao", b =>
+                {
+                    b.HasOne("MusicStation.Infrastructure.Identidade.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("AutorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
