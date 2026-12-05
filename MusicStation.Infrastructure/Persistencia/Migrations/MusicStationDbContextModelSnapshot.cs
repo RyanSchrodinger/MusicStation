@@ -306,6 +306,219 @@ namespace MusicStation.Infrastructure.Persistencia.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MusicStation.Domain.Comercial.Contratacao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ClienteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("InicioUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("ServicoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClienteId");
+
+                    b.HasIndex("ServicoId");
+
+                    b.ToTable("Contratacoes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Contratacoes_Valores", "[Valor] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Comercial.ItemPedido", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("InstrumentoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PedidoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Quantidade")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ValorUnitario")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstrumentoId");
+
+                    b.HasIndex("PedidoId");
+
+                    b.ToTable("ItensPedido", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ItensPedido_Valores", "[Quantidade] > 0 AND [ValorUnitario] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Comercial.Locacao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ClienteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("FimUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("InicioUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("InstrumentoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Quantidade")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClienteId");
+
+                    b.HasIndex("InstrumentoId");
+
+                    b.ToTable("Locacoes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Locacoes_Valores", "[Quantidade] > 0 AND [Valor] >= 0 AND [FimUtc] > [InicioUtc]");
+                        });
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Comercial.Orcamento", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ContratacaoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("ValidadeUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContratacaoId");
+
+                    b.ToTable("Orcamentos", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Orcamentos_Valores", "[Valor] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Comercial.PagamentoSimulado", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Aprovado")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("ContratacaoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CriadoEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("LocacaoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("PedidoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContratacaoId");
+
+                    b.HasIndex("LocacaoId");
+
+                    b.HasIndex("PedidoId");
+
+                    b.ToTable("PagamentosSimulados", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PagamentosSimulados_Valores", "[Valor] >= 0 AND (CASE WHEN [PedidoId] IS NULL THEN 0 ELSE 1 END + CASE WHEN [ContratacaoId] IS NULL THEN 0 ELSE 1 END + CASE WHEN [LocacaoId] IS NULL THEN 0 ELSE 1 END) = 1");
+                        });
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Comercial.Pedido", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ClienteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CriadoEmUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmpresaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClienteId");
+
+                    b.HasIndex("EmpresaId");
+
+                    b.ToTable("Pedidos", (string)null);
+                });
+
             modelBuilder.Entity("MusicStation.Domain.Perfis.Banda", b =>
                 {
                     b.Property<Guid>("Id")
@@ -619,6 +832,93 @@ namespace MusicStation.Infrastructure.Persistencia.Migrations
                     b.HasOne("MusicStation.Domain.Perfis.Profissional", null)
                         .WithMany()
                         .HasForeignKey("ProfissionalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Comercial.Contratacao", b =>
+                {
+                    b.HasOne("MusicStation.Domain.Usuarios.Cliente", null)
+                        .WithMany()
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MusicStation.Domain.Catalogo.Servico", null)
+                        .WithMany()
+                        .HasForeignKey("ServicoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Comercial.ItemPedido", b =>
+                {
+                    b.HasOne("MusicStation.Domain.Catalogo.Instrumento", null)
+                        .WithMany()
+                        .HasForeignKey("InstrumentoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MusicStation.Domain.Comercial.Pedido", null)
+                        .WithMany()
+                        .HasForeignKey("PedidoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Comercial.Locacao", b =>
+                {
+                    b.HasOne("MusicStation.Domain.Usuarios.Cliente", null)
+                        .WithMany()
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MusicStation.Domain.Catalogo.Instrumento", null)
+                        .WithMany()
+                        .HasForeignKey("InstrumentoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Comercial.Orcamento", b =>
+                {
+                    b.HasOne("MusicStation.Domain.Comercial.Contratacao", null)
+                        .WithMany()
+                        .HasForeignKey("ContratacaoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Comercial.PagamentoSimulado", b =>
+                {
+                    b.HasOne("MusicStation.Domain.Comercial.Contratacao", null)
+                        .WithMany()
+                        .HasForeignKey("ContratacaoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MusicStation.Domain.Comercial.Locacao", null)
+                        .WithMany()
+                        .HasForeignKey("LocacaoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MusicStation.Domain.Comercial.Pedido", null)
+                        .WithMany()
+                        .HasForeignKey("PedidoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("MusicStation.Domain.Comercial.Pedido", b =>
+                {
+                    b.HasOne("MusicStation.Domain.Usuarios.Cliente", null)
+                        .WithMany()
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MusicStation.Domain.Perfis.Empresa", null)
+                        .WithMany()
+                        .HasForeignKey("EmpresaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
