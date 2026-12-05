@@ -12,7 +12,7 @@ builder.Services.AdicionarAutenticacaoMusicStation(builder.Configuration);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-
+builder.Services.AddSignalR();
 var app = builder.Build();
 
 // Inicialização explícita, somente em desenvolvimento.
@@ -38,5 +38,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<MusicStation.API.Comunicacao.ComunicacaoHub>(
+    "/hubs/comunicacao",
+    opcoes => opcoes.CloseOnAuthenticationExpiration = true);
 
 app.Run();
