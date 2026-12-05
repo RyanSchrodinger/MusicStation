@@ -32,13 +32,27 @@
      <TextBlock Text="ADMINISTRAÇÃO" Foreground="#A9A5BC" Margin="0,0,0,12"/>
      <Button Content="Visão geral" Command="{Binding Navegar}" CommandParameter="Visão geral"/>
      <Button Content="Gestão de pessoas" Command="{Binding Navegar}" CommandParameter="Gestão de pessoas"/>
-     <Button Content="Verificações" Command="{Binding Navegar}" CommandParameter="Verificações"/>
+     <Button Content="Verificar profissionais" Command="{Binding Navegar}" CommandParameter="Profissionais"/>
+     <Button Content="Verificar empresas" Command="{Binding Navegar}" CommandParameter="Empresas"/>
      <Button Content="Auditoria" Command="{Binding Navegar}" CommandParameter="Auditoria"/>
      <Button Content="Comunicação" Command="{Binding Navegar}" CommandParameter="Comunicação"/>
     </StackPanel></DockPanel></Border>
    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="36"><TextBlock Text="MUSICSTATION  /  CENTRAL ADMINISTRATIVA" Foreground="#A78BFA" FontSize="12" Margin="0,0,0,18"/><TextBlock Text="{Binding Pagina}" FontSize="32" FontWeight="Bold"/><TextBlock Text="{Binding Descricao}" Foreground="#B8B4CC" Margin="0,12,0,24" TextWrapping="Wrap"/>
-    <UniformGrid Columns="3" Margin="0,0,0,16"><Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="ACESSO" Foreground="#A78BFA"/><TextBlock Text="Autenticado" FontSize="20" Margin="0,12"/></StackPanel></Border><Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="VERIFICAÇÕES" Foreground="#A78BFA"/><TextBlock Text="Consultar" FontSize="20" Margin="0,12"/><Button Content="Abrir fila" Command="{Binding Navegar}" CommandParameter="Verificações"/></StackPanel></Border><Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="AUDITORIA" Foreground="#A78BFA"/><TextBlock Text="Registros" FontSize="20" Margin="0,12"/><Button Content="Abrir logs" Command="{Binding Navegar}" CommandParameter="Auditoria"/></StackPanel></Border></UniformGrid>
-    <Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="Sessão administrativa" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="{Binding Nome}" Margin="0,12,0,4"/><TextBlock Text="{Binding Cargos}" TextWrapping="Wrap" Foreground="#B6A0FF"/></StackPanel></Border>
+    <UniformGrid Visibility="{Binding ExibirResumo, Converter={StaticResource Visibilidade}}" Columns="3" Margin="0,0,0,16"><Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="ACESSO" Foreground="#A78BFA"/><TextBlock Text="Autenticado" FontSize="20" Margin="0,12"/></StackPanel></Border><Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="VERIFICAÇÕES" Foreground="#A78BFA"/><TextBlock Text="Consultar" FontSize="20" Margin="0,12"/><Button Content="Abrir fila" Command="{Binding Navegar}" CommandParameter="Profissionais"/></StackPanel></Border><Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="AUDITORIA" Foreground="#A78BFA"/><TextBlock Text="Registros" FontSize="20" Margin="0,12"/><Button Content="Abrir logs" Command="{Binding Navegar}" CommandParameter="Auditoria"/></StackPanel></Border></UniformGrid>
+    <Border Visibility="{Binding ExibirResumo, Converter={StaticResource Visibilidade}}" Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="Sessão administrativa" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="{Binding Nome}" Margin="0,12,0,4"/><TextBlock Text="{Binding Cargos}" TextWrapping="Wrap" Foreground="#B6A0FF"/></StackPanel></Border>
+    <Border Style="{StaticResource Cartao}" Visibility="{Binding ExibirLista, Converter={StaticResource Visibilidade}}">
+     <StackPanel>
+      <DockPanel Margin="0,0,0,12"><Button DockPanel.Dock="Right" Content="Atualizar" Command="{Binding Recarregar}"/><TextBlock Text="Registros da API" FontSize="20" VerticalAlignment="Center"/></DockPanel>
+      <ProgressBar Height="4" IsIndeterminate="True" Visibility="{Binding Ocupado, Converter={StaticResource Visibilidade}}"/>
+      <TextBlock Text="{Binding EstadoLista}" Foreground="#D8C7FF" Margin="0,12" TextWrapping="Wrap"/>
+      <DataGrid ItemsSource="{Binding Linhas}" SelectedItem="{Binding Selecionado}" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" CanUserAddRows="False" Height="320" Background="#171722" Foreground="White" RowBackground="#242435" AlternatingRowBackground="#202030" BorderThickness="0" GridLinesVisibility="None">
+       <DataGrid.ColumnHeaderStyle><Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#34304A"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="12"/></Style></DataGrid.ColumnHeaderStyle>
+       <DataGrid.Columns><DataGridTextColumn Header="Registro" Binding="{Binding Titulo}" Width="*"/><DataGridTextColumn Header="Detalhes" Binding="{Binding Detalhes}" Width="2*"/><DataGridTextColumn Header="Data UTC" Binding="{Binding Data}" Width="*"/></DataGrid.Columns>
+      </DataGrid>
+      <StackPanel Orientation="Horizontal" Margin="0,12"><Button Content="Anterior" Command="{Binding Anterior}"/><TextBlock Text="{Binding PaginaAtual}" Margin="16,0" VerticalAlignment="Center"/><Button Content="Próxima" Command="{Binding Proxima}"/></StackPanel>
+      <StackPanel Visibility="{Binding ExibirDecisao, Converter={StaticResource Visibilidade}}"><TextBlock Text="Justificativa (obrigatória para rejeitar)"/><TextBox Text="{Binding Justificativa, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000"/><StackPanel Orientation="Horizontal"><Button Content="Aprovar selecionado" Background="#28634D" Command="{Binding Aprovar}"/><Button Content="Rejeitar selecionado" Background="#803B50" Margin="12,4,0,4" Command="{Binding Rejeitar}"/></StackPanel></StackPanel>
+     </StackPanel>
+    </Border>
    </StackPanel></ScrollViewer>
   </Grid>
  </Grid>

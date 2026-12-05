@@ -7,7 +7,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 namespace MusicStation.Desktop;
-public sealed class PainelViewModel : INotifyPropertyChanged
+public sealed partial class PainelViewModel : INotifyPropertyChanged
 {
     private readonly HttpClient api = new() { BaseAddress = new Uri("https://localhost:7011/"), Timeout = TimeSpan.FromSeconds(20) };
     private static readonly string[] Administradores = { "SuperAdministrador", "Suporte", "Financeiro", "Moderacao", "Verificacao", "GestaoPessoas" };
@@ -22,12 +22,17 @@ public sealed class PainelViewModel : INotifyPropertyChanged
     public string Nome => sessao?.Conta.Nome ?? "";
     public string Cargos => string.Join(", ", sessao?.Conta.Cargos ?? Array.Empty<string>());
     public string Pagina { get; private set; } = "Visão geral";
-    public string Descricao => Pagina == "Visão geral" ? "Bem-vindo ao painel administrativo. Os indicadores serão integrados na próxima etapa." : "Módulo em preparação. A integração desta tela será realizada no próximo pacote.";
+    public string Descricao => Pagina == "Visão geral" ? "Bem-vindo ao painel administrativo. Os indicadores serão integrados na próxima etapa." : "Consulte os módulos administrativos disponíveis.";
     public ICommand Navegar { get; }
     public ICommand Sair { get; }
     public PainelViewModel()
     {
-        Navegar = new Comando(p => { Pagina = p?.ToString() ?? "Visão geral"; Atualizar(); });
+        Navegar = new Comando(async p => { if (!Disponivel || Ocupado) return; Pagina = p?.ToString() ?? "Visão geral"; PaginaAtual = 1; Atualizar(); await CarregarAsync(); });
+        Recarregar = new Comando(async _ => await CarregarAsync());
+        Proxima = new Comando(async _ => { if (!Ocupado && Linhas.Length == 20) { PaginaAtual++; await CarregarAsync(); } });
+        Anterior = new Comando(async _ => { if (!Ocupado && PaginaAtual > 1) { PaginaAtual--; await CarregarAsync(); } });
+        Aprovar = new Comando(async _ => await DecidirAsync(true));
+        Rejeitar = new Comando(async _ => await DecidirAsync(false));
         Sair = new Comando(async _ => await SairAsync());
     }
     public async Task EntrarAsync(string senha)
@@ -54,11 +59,11 @@ public sealed class PainelViewModel : INotifyPropertyChanged
     }
     private async Task SairAsync()
     {
-        if (sessao is null || !Disponivel) return;
+        if (sessao is null || !Disponivel || Ocupado) return;
         Disponivel = false;
         try { using var resposta = await api.PostAsync("api/autenticacao/sair", null); Mensagem = resposta.IsSuccessStatusCode ? "" : "Sessão local encerrada; revogação não confirmada."; }
         catch (Exception) { Mensagem = "Sessão local encerrada; revogação não confirmada."; }
-        finally { sessao = null; api.DefaultRequestHeaders.Authorization = null; Disponivel = true; Atualizar(); }
+        finally { sessao = null; Linhas = []; Selecionado = null; Justificativa = ""; api.DefaultRequestHeaders.Authorization = null; Disponivel = true; Atualizar(); }
     }
     public sealed record ContaResposta(string Nome, string[] Cargos);
     public sealed record LoginResposta(string AccessToken, ContaResposta Conta);
