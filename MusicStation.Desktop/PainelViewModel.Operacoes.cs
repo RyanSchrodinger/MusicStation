@@ -14,6 +14,8 @@ public sealed partial class PainelViewModel
     public string TotalUsuarios { get; private set; } = "—";
     public string UsuariosAtivos { get; private set; } = "—";
     public string EmailsConfirmados { get; private set; } = "—";
+    public double PercentualAtivos => int.TryParse(TotalUsuarios, out var total) && total > 0 && int.TryParse(UsuariosAtivos, out var ativos) ? 100.0 * ativos / total : 0;
+    public double PercentualConfirmados => int.TryParse(TotalUsuarios, out var total) && total > 0 && int.TryParse(EmailsConfirmados, out var confirmados) ? 100.0 * confirmados / total : 0;
     public string EstadoResumo { get; private set; } = "";
     private async Task RenovarSeNecessarioAsync()
     {

@@ -33,6 +33,7 @@ public sealed partial class PainelViewModel : INotifyPropertyChanged
         Anterior = new Comando(async _ => { if (!Ocupado && PaginaAtual > 1) { PaginaAtual--; await CarregarAsync(); } });
         Aprovar = new Comando(async _ => await DecidirAsync(true));
         Rejeitar = new Comando(async _ => await DecidirAsync(false));
+        AlterarStatus = new Comando(async _ => await AlterarStatusAsync());
         Sair = new Comando(async _ => await SairAsync());
     }
     public async Task EntrarAsync(string senha)

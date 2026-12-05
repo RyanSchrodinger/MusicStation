@@ -18,7 +18,8 @@ public sealed partial class PainelViewModel
     public string EstadoLista { get; private set; } = "";
     public string Justificativa { get; set; } = "";
     public LinhaAdministrativa[] Linhas { get; private set; } = [];
-    public LinhaAdministrativa? Selecionado { get; set; }
+    private LinhaAdministrativa? selecionado;
+    public LinhaAdministrativa? Selecionado { get => selecionado; set { selecionado = value; PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(PodeAlterarStatus))); PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(AcaoStatus))); } }
     public ICommand Recarregar { get; }
     public ICommand Proxima { get; }
     public ICommand Anterior { get; }
@@ -37,7 +38,7 @@ public sealed partial class PainelViewModel
             using var resposta = await api.GetAsync($"{Rota}?pagina={PaginaAtual}" + (ExibirPessoas ? "&busca=" + Uri.EscapeDataString(Busca) : ""));
             if (!resposta.IsSuccessStatusCode) { EstadoLista = Erro(resposta); return; }
             if (ExibirPessoas)
-                Linhas = (await resposta.Content.ReadFromJsonAsync<PessoaDto[]>() ?? []).Select(x => new LinhaAdministrativa(x.Id, x.NomeCompleto, x.UserName + (x.Ativo ? " | Ativo" : " | Inativo"), x.DataCriacao.ToString("dd/MM/yyyy"))).ToArray();
+                Linhas = (await resposta.Content.ReadFromJsonAsync<PessoaDto[]>() ?? []).Select(x => new LinhaAdministrativa(x.Id, x.NomeCompleto, x.UserName + (x.Ativo ? " | Ativo" : " | Inativo"), x.DataCriacao.ToString("dd/MM/yyyy"), x.Ativo)).ToArray();
             else if (Pagina == "Profissionais")
                 Linhas = (await resposta.Content.ReadFromJsonAsync<ProfissionalDto[]>() ?? []).Select(x => new LinhaAdministrativa(x.UsuarioId, x.NomeArtistico, x.Descricao, "—")).ToArray();
             else if (Pagina == "Empresas")
@@ -75,7 +76,7 @@ public sealed partial class PainelViewModel
         401 => "Sessão expirada. Entre novamente.", 403 => "Você não possui permissão para esta operação.",
         409 => "Registro já processado. Atualize a lista.", _ => $"Operação não concluída (HTTP {(int)resposta.StatusCode})."
     };
-    public sealed record LinhaAdministrativa(Guid Id, string Titulo, string Detalhes, string Data);
+    public sealed record LinhaAdministrativa(Guid Id, string Titulo, string Detalhes, string Data, bool? Ativo = null);
     public sealed record ProfissionalDto(Guid UsuarioId, string NomeArtistico, string Descricao);
     public sealed record EmpresaDto(Guid Id, string Nome, Guid ResponsavelId);
     public sealed record AuditoriaDto(Guid Id, Guid AdministradorId, string Entidade, string Acao, string Justificativa, DateTime DataUtc);

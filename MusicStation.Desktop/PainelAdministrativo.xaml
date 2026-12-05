@@ -42,8 +42,8 @@
      <DockPanel><Button DockPanel.Dock="Right" Content="Atualizar indicadores" Command="{Binding Recarregar}"/><TextBlock Text="PANORAMA DA PLATAFORMA" Foreground="#A78BFA" VerticalAlignment="Center"/></DockPanel>
      <UniformGrid Columns="3" Margin="0,16,0,0">
       <Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="USUÁRIOS" Foreground="#A78BFA"/><TextBlock Text="{Binding TotalUsuarios}" FontSize="36" FontWeight="Bold" Margin="0,12"/><TextBlock Text="Contas cadastradas" TextWrapping="Wrap"/></StackPanel></Border>
-      <Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="ATIVOS" Foreground="#78DDB2"/><TextBlock Text="{Binding UsuariosAtivos}" FontSize="36" FontWeight="Bold" Margin="0,12"/><TextBlock Text="Contas habilitadas" TextWrapping="Wrap"/></StackPanel></Border>
-      <Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="CONFIRMADOS" Foreground="#80BFFF"/><TextBlock Text="{Binding EmailsConfirmados}" FontSize="36" FontWeight="Bold" Margin="0,12"/><TextBlock Text="E-mails verificados" TextWrapping="Wrap"/></StackPanel></Border>
+      <Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="ATIVOS" Foreground="#78DDB2"/><TextBlock Text="{Binding UsuariosAtivos}" FontSize="36" FontWeight="Bold" Margin="0,12"/><TextBlock Text="Contas habilitadas" TextWrapping="Wrap"/><ProgressBar Height="7" Margin="0,12,0,0" Maximum="100" Value="{Binding PercentualAtivos, Mode=OneWay}" Foreground="#78DDB2"/></StackPanel></Border>
+      <Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="CONFIRMADOS" Foreground="#80BFFF"/><TextBlock Text="{Binding EmailsConfirmados}" FontSize="36" FontWeight="Bold" Margin="0,12"/><TextBlock Text="E-mails verificados" TextWrapping="Wrap"/><ProgressBar Height="7" Margin="0,12,0,0" Maximum="100" Value="{Binding PercentualConfirmados, Mode=OneWay}" Foreground="#80BFFF"/></StackPanel></Border>
      </UniformGrid>
      <TextBlock Text="{Binding EstadoResumo}" Foreground="#B8B4CC" Margin="0,0,0,16"/>
     </StackPanel>
@@ -60,6 +60,7 @@
        <DataGrid.Columns><DataGridTextColumn Header="Registro" Binding="{Binding Titulo}" Width="*"/><DataGridTextColumn Header="Detalhes" Binding="{Binding Detalhes}" Width="2*"/><DataGridTextColumn Header="Data UTC" Binding="{Binding Data}" Width="*"/></DataGrid.Columns>
       </DataGrid>
       <StackPanel Orientation="Horizontal" Margin="0,12"><Button Content="Anterior" Command="{Binding Anterior}"/><TextBlock Text="{Binding PaginaAtual}" Margin="16,0" VerticalAlignment="Center"/><Button Content="Próxima" Command="{Binding Proxima}"/></StackPanel>
+      <StackPanel Visibility="{Binding ExibirPessoas, Converter={StaticResource Visibilidade}}"><TextBlock Text="Controle de acesso" FontSize="18" FontWeight="SemiBold"/><TextBlock Text="Selecione uma conta e informe o motivo da alteração." TextWrapping="Wrap" Margin="0,8"/><TextBox Text="{Binding Justificativa, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000"/><Button Content="{Binding AcaoStatus}" Command="{Binding AlterarStatus}" IsEnabled="{Binding PodeAlterarStatus}" Background="#7045D6"/></StackPanel>
       <StackPanel Visibility="{Binding ExibirDecisao, Converter={StaticResource Visibilidade}}"><TextBlock Text="Justificativa (obrigatória para rejeitar)"/><TextBox Text="{Binding Justificativa, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000"/><StackPanel Orientation="Horizontal"><Button Content="Aprovar selecionado" Background="#28634D" Command="{Binding Aprovar}"/><Button Content="Rejeitar selecionado" Background="#803B50" Margin="12,4,0,4" Command="{Binding Rejeitar}"/></StackPanel></StackPanel>
      </StackPanel>
     </Border>
