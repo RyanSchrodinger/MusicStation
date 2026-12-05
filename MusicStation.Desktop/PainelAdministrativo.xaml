@@ -38,11 +38,21 @@
      <Button Content="Comunicação" Command="{Binding Navegar}" CommandParameter="Comunicação"/>
     </StackPanel></DockPanel></Border>
    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="36"><TextBlock Text="MUSICSTATION  /  CENTRAL ADMINISTRATIVA" Foreground="#A78BFA" FontSize="12" Margin="0,0,0,18"/><TextBlock Text="{Binding Pagina}" FontSize="32" FontWeight="Bold"/><TextBlock Text="{Binding Descricao}" Foreground="#B8B4CC" Margin="0,12,0,24" TextWrapping="Wrap"/>
-    <UniformGrid Visibility="{Binding ExibirResumo, Converter={StaticResource Visibilidade}}" Columns="3" Margin="0,0,0,16"><Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="ACESSO" Foreground="#A78BFA"/><TextBlock Text="Autenticado" FontSize="20" Margin="0,12"/></StackPanel></Border><Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="VERIFICAÇÕES" Foreground="#A78BFA"/><TextBlock Text="Consultar" FontSize="20" Margin="0,12"/><Button Content="Abrir fila" Command="{Binding Navegar}" CommandParameter="Profissionais"/></StackPanel></Border><Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="AUDITORIA" Foreground="#A78BFA"/><TextBlock Text="Registros" FontSize="20" Margin="0,12"/><Button Content="Abrir logs" Command="{Binding Navegar}" CommandParameter="Auditoria"/></StackPanel></Border></UniformGrid>
+    <StackPanel Visibility="{Binding ExibirResumo, Converter={StaticResource Visibilidade}}">
+     <DockPanel><Button DockPanel.Dock="Right" Content="Atualizar indicadores" Command="{Binding Recarregar}"/><TextBlock Text="PANORAMA DA PLATAFORMA" Foreground="#A78BFA" VerticalAlignment="Center"/></DockPanel>
+     <UniformGrid Columns="3" Margin="0,16,0,0">
+      <Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="USUÁRIOS" Foreground="#A78BFA"/><TextBlock Text="{Binding TotalUsuarios}" FontSize="36" FontWeight="Bold" Margin="0,12"/><TextBlock Text="Contas cadastradas" TextWrapping="Wrap"/></StackPanel></Border>
+      <Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="ATIVOS" Foreground="#78DDB2"/><TextBlock Text="{Binding UsuariosAtivos}" FontSize="36" FontWeight="Bold" Margin="0,12"/><TextBlock Text="Contas habilitadas" TextWrapping="Wrap"/></StackPanel></Border>
+      <Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="CONFIRMADOS" Foreground="#80BFFF"/><TextBlock Text="{Binding EmailsConfirmados}" FontSize="36" FontWeight="Bold" Margin="0,12"/><TextBlock Text="E-mails verificados" TextWrapping="Wrap"/></StackPanel></Border>
+     </UniformGrid>
+     <TextBlock Text="{Binding EstadoResumo}" Foreground="#B8B4CC" Margin="0,0,0,16"/>
+    </StackPanel>
+    <Border Style="{StaticResource Cartao}" Visibility="{Binding ExibirComunicacao, Converter={StaticResource Visibilidade}}"><TextBlock Text="Central de comunicação — integração de mensagens e notificações pendente." TextWrapping="Wrap"/></Border>
     <Border Visibility="{Binding ExibirResumo, Converter={StaticResource Visibilidade}}" Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="Sessão administrativa" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="{Binding Nome}" Margin="0,12,0,4"/><TextBlock Text="{Binding Cargos}" TextWrapping="Wrap" Foreground="#B6A0FF"/></StackPanel></Border>
     <Border Style="{StaticResource Cartao}" Visibility="{Binding ExibirLista, Converter={StaticResource Visibilidade}}">
      <StackPanel>
       <DockPanel Margin="0,0,0,12"><Button DockPanel.Dock="Right" Content="Atualizar" Command="{Binding Recarregar}"/><TextBlock Text="Registros da API" FontSize="20" VerticalAlignment="Center"/></DockPanel>
+      <StackPanel Visibility="{Binding ExibirPessoas, Converter={StaticResource Visibilidade}}"><TextBlock Text="Pesquisar por nome ou usuário"/><TextBox Text="{Binding Busca, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"/><Button Content="Pesquisar" Command="{Binding Navegar}" CommandParameter="Gestão de pessoas"/></StackPanel>
       <ProgressBar Height="4" IsIndeterminate="True" Visibility="{Binding Ocupado, Converter={StaticResource Visibilidade}}"/>
       <TextBlock Text="{Binding EstadoLista}" Foreground="#D8C7FF" Margin="0,12" TextWrapping="Wrap"/>
       <DataGrid ItemsSource="{Binding Linhas}" SelectedItem="{Binding Selecionado}" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" CanUserAddRows="False" Height="320" Background="#171722" Foreground="White" RowBackground="#242435" AlternatingRowBackground="#202030" BorderThickness="0" GridLinesVisibility="None">

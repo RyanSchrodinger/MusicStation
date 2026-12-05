@@ -22,13 +22,13 @@ public sealed partial class PainelViewModel : INotifyPropertyChanged
     public string Nome => sessao?.Conta.Nome ?? "";
     public string Cargos => string.Join(", ", sessao?.Conta.Cargos ?? Array.Empty<string>());
     public string Pagina { get; private set; } = "Visão geral";
-    public string Descricao => Pagina == "Visão geral" ? "Bem-vindo ao painel administrativo. Os indicadores serão integrados na próxima etapa." : "Consulte os módulos administrativos disponíveis.";
+    public string Descricao => Pagina == "Visão geral" ? "Bem-vindo ao painel administrativo. Acompanhe os indicadores e as operações da plataforma." : "Consulte os módulos administrativos disponíveis.";
     public ICommand Navegar { get; }
     public ICommand Sair { get; }
     public PainelViewModel()
     {
-        Navegar = new Comando(async p => { if (!Disponivel || Ocupado) return; Pagina = p?.ToString() ?? "Visão geral"; PaginaAtual = 1; Atualizar(); await CarregarAsync(); });
-        Recarregar = new Comando(async _ => await CarregarAsync());
+        Navegar = new Comando(async p => { if (!Disponivel || Ocupado) return; Pagina = p?.ToString() ?? "Visão geral"; PaginaAtual = 1; Atualizar(); await CarregarPaginaAsync(); });
+        Recarregar = new Comando(async _ => await CarregarPaginaAsync());
         Proxima = new Comando(async _ => { if (!Ocupado && Linhas.Length == 20) { PaginaAtual++; await CarregarAsync(); } });
         Anterior = new Comando(async _ => { if (!Ocupado && PaginaAtual > 1) { PaginaAtual--; await CarregarAsync(); } });
         Aprovar = new Comando(async _ => await DecidirAsync(true));
@@ -56,17 +56,18 @@ public sealed partial class PainelViewModel : INotifyPropertyChanged
         }
         catch (Exception) { Mensagem = "Falha na comunicação com a API. Verifique se ela está em execução e se o HTTPS está configurado."; }
         finally { Disponivel = true; Atualizar(); }
+        if (sessao is not null) await CarregarPaginaAsync();
     }
     private async Task SairAsync()
     {
         if (sessao is null || !Disponivel || Ocupado) return;
         Disponivel = false;
-        try { using var resposta = await api.PostAsync("api/autenticacao/sair", null); Mensagem = resposta.IsSuccessStatusCode ? "" : "Sessão local encerrada; revogação não confirmada."; }
+        try { await RenovarSeNecessarioAsync(); using var resposta = await api.PostAsync("api/autenticacao/sair", null); Mensagem = resposta.IsSuccessStatusCode ? "" : "Sessão local encerrada; revogação não confirmada."; }
         catch (Exception) { Mensagem = "Sessão local encerrada; revogação não confirmada."; }
         finally { sessao = null; Linhas = []; Selecionado = null; Justificativa = ""; api.DefaultRequestHeaders.Authorization = null; Disponivel = true; Atualizar(); }
     }
     public sealed record ContaResposta(string Nome, string[] Cargos);
-    public sealed record LoginResposta(string AccessToken, ContaResposta Conta);
+    public sealed record LoginResposta(string AccessToken, ContaResposta Conta, string RefreshToken, DateTime ExpiraEmUtc);
     private sealed class Comando(Action<object?> executar) : ICommand
     {
         public event EventHandler? CanExecuteChanged { add { } remove { } }

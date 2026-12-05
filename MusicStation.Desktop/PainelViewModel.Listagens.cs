@@ -13,7 +13,7 @@ public sealed partial class PainelViewModel
     public bool Ocupado { get; private set; }
     public bool ExibirResumo => Pagina == "Visão geral";
     public bool ExibirDecisao => Pagina is "Profissionais" or "Empresas";
-    public bool ExibirLista => ExibirDecisao || Pagina == "Auditoria";
+    public bool ExibirLista => ExibirDecisao || Pagina == "Auditoria" || ExibirPessoas;
     public int PaginaAtual { get; private set; } = 1;
     public string EstadoLista { get; private set; } = "";
     public string Justificativa { get; set; } = "";
@@ -24,7 +24,7 @@ public sealed partial class PainelViewModel
     public ICommand Anterior { get; }
     public ICommand Aprovar { get; }
     public ICommand Rejeitar { get; }
-    private string Rota => "api/administracao/verificacao/" + Pagina.ToLowerInvariant();
+    private string Rota => ExibirPessoas ? "api/administracao/pessoas" : "api/administracao/verificacao/" + Pagina.ToLowerInvariant();
 
     private async Task CarregarAsync()
     {
@@ -33,9 +33,12 @@ public sealed partial class PainelViewModel
         EstadoLista = "Carregando registros..."; Atualizar();
         try
         {
-            using var resposta = await api.GetAsync($"{Rota}?pagina={PaginaAtual}");
+            await RenovarSeNecessarioAsync();
+            using var resposta = await api.GetAsync($"{Rota}?pagina={PaginaAtual}" + (ExibirPessoas ? "&busca=" + Uri.EscapeDataString(Busca) : ""));
             if (!resposta.IsSuccessStatusCode) { EstadoLista = Erro(resposta); return; }
-            if (Pagina == "Profissionais")
+            if (ExibirPessoas)
+                Linhas = (await resposta.Content.ReadFromJsonAsync<PessoaDto[]>() ?? []).Select(x => new LinhaAdministrativa(x.Id, x.NomeCompleto, x.UserName + (x.Ativo ? " | Ativo" : " | Inativo"), x.DataCriacao.ToString("dd/MM/yyyy"))).ToArray();
+            else if (Pagina == "Profissionais")
                 Linhas = (await resposta.Content.ReadFromJsonAsync<ProfissionalDto[]>() ?? []).Select(x => new LinhaAdministrativa(x.UsuarioId, x.NomeArtistico, x.Descricao, "—")).ToArray();
             else if (Pagina == "Empresas")
                 Linhas = (await resposta.Content.ReadFromJsonAsync<EmpresaDto[]>() ?? []).Select(x => new LinhaAdministrativa(x.Id, x.Nome, x.ResponsavelId.ToString(), "—")).ToArray();
@@ -58,6 +61,7 @@ public sealed partial class PainelViewModel
         bool sucesso = false;
         try
         {
+            await RenovarSeNecessarioAsync();
             using var resposta = await api.PutAsJsonAsync($"{Rota}/{item.Id}", new { Aprovar = aprovar, Justificativa = motivo });
             sucesso = resposta.IsSuccessStatusCode;
             EstadoLista = sucesso ? "Decisão registrada." : Erro(resposta);
