@@ -27,6 +27,7 @@ public sealed partial class PainelViewModel : INotifyPropertyChanged
     public ICommand Sair { get; }
     public PainelViewModel()
     {
+        ConfigurarComunicacao();
         Navegar = new Comando(async p => { if (!Disponivel || Ocupado) return; Pagina = p?.ToString() ?? "Visão geral"; PaginaAtual = 1; Atualizar(); await CarregarPaginaAsync(); });
         Recarregar = new Comando(async _ => await CarregarPaginaAsync());
         Proxima = new Comando(async _ => { if (!Ocupado && Linhas.Length == 20) { PaginaAtual++; await CarregarAsync(); } });
@@ -65,9 +66,9 @@ public sealed partial class PainelViewModel : INotifyPropertyChanged
         Disponivel = false;
         try { await RenovarSeNecessarioAsync(); using var resposta = await api.PostAsync("api/autenticacao/sair", null); Mensagem = resposta.IsSuccessStatusCode ? "" : "Sessão local encerrada; revogação não confirmada."; }
         catch (Exception) { Mensagem = "Sessão local encerrada; revogação não confirmada."; }
-        finally { sessao = null; Linhas = []; Selecionado = null; Justificativa = ""; api.DefaultRequestHeaders.Authorization = null; Disponivel = true; Atualizar(); }
+        finally { sessao = null; LimparChat(); Linhas = []; Selecionado = null; Justificativa = ""; api.DefaultRequestHeaders.Authorization = null; Disponivel = true; Atualizar(); }
     }
-    public sealed record ContaResposta(string Nome, string[] Cargos);
+    public sealed record ContaResposta(Guid Id, string Nome, string[] Cargos);
     public sealed record LoginResposta(string AccessToken, ContaResposta Conta, string RefreshToken, DateTime ExpiraEmUtc);
     private sealed class Comando(Action<object?> executar) : ICommand
     {

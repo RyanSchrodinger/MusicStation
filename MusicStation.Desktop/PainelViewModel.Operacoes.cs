@@ -28,6 +28,7 @@ public sealed partial class PainelViewModel
     }
     private async Task CarregarPaginaAsync()
     {
+        if (ExibirComunicacao) { await OperacaoChat(ConsultarChat); return; }
         if (!ExibirResumo) { await CarregarAsync(); return; }
         if (sessao is null || Ocupado || !Disponivel) return;
         Ocupado = true; TotalUsuarios = UsuariosAtivos = EmailsConfirmados = "—";
