@@ -37,6 +37,11 @@ public partial class PainelAdministrativo : Window
         if (SystemParameters.ClientAreaAnimation)
             RolagemPagina.BeginAnimation(OpacityProperty, new DoubleAnimation(0.65, 1, TimeSpan.FromMilliseconds(180)));
     }
+    private void Operacoes_Click(object sender, RoutedEventArgs e)
+    {
+        if (modelo.PodeConsultarOperacoes)
+            new CentralOperacoesWindow(modelo) { Owner = this }.ShowDialog();
+    }
     private void ConfirmarEmail_Click(object sender, RoutedEventArgs e)
     {
         new ConfirmacaoEmailWindow { Owner = this }.ShowDialog();
