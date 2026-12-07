@@ -14,6 +14,7 @@
     <TextBlock Text="E-mail ou usuário"/><TextBox Text="{Binding Identificador, UpdateSourceTrigger=PropertyChanged}"/>
     <TextBlock Text="Senha"/><PasswordBox x:Name="Senha"/>
     <Button Content="Entrar" Background="#7045D6" IsDefault="True" Click="Entrar_Click" IsEnabled="{Binding Disponivel}"/>
+    <Button Content="Confirmar meu e-mail" Click="ConfirmarEmail_Click"/>
     <TextBlock Text="{Binding Mensagem}" TextWrapping="Wrap" Foreground="#F7B6B6" Margin="0,12,0,0"/>
    </StackPanel>
   </Border></Grid>

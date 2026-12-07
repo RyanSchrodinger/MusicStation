@@ -37,6 +37,10 @@ public partial class PainelAdministrativo : Window
         if (SystemParameters.ClientAreaAnimation)
             RolagemPagina.BeginAnimation(OpacityProperty, new DoubleAnimation(0.65, 1, TimeSpan.FromMilliseconds(180)));
     }
+    private void ConfirmarEmail_Click(object sender, RoutedEventArgs e)
+    {
+        new ConfirmacaoEmailWindow { Owner = this }.ShowDialog();
+    }
     private async void Entrar_Click(object sender, RoutedEventArgs e)
     {
         var senha = Senha.Password;

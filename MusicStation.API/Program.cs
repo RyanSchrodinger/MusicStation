@@ -13,7 +13,7 @@ builder.Services.AdicionarAutenticacaoMusicStation(builder.Configuration);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddScoped<EmailService>();
+builder.Services.AdicionarSegurancaConta();
 builder.Services.AddSignalR();
 var app = builder.Build();
 
@@ -36,6 +36,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

@@ -1,0 +1,16 @@
+<Window x:Class="MusicStation.Desktop.ConfirmacaoEmailWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="MusicStation | Confirmar e-mail" Width="460" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" Background="#15151E" Foreground="#F4F2FF" FontFamily="Segoe UI">
+ <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Recursos/Tema.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources>
+ <StackPanel Margin="28">
+  <TextBlock Text="Confirme seu e-mail" FontSize="25" FontWeight="SemiBold" Foreground="#B6A0FF"/>
+  <TextBlock Text="Informe seu e-mail e o código recebido. O código vale por 10 minutos." TextWrapping="Wrap" Margin="0,12,0,18"/>
+  <TextBlock Text="E-mail"/><TextBox x:Name="Email" MaxLength="256"/>
+  <TextBlock Text="Código de seis dígitos"/><TextBox x:Name="Codigo" MaxLength="6" FontSize="24" HorizontalContentAlignment="Center"/>
+  <StackPanel x:Name="Acoes">
+   <Button Content="Confirmar e-mail" Click="Confirmar_Click" Background="#7045D6"/>
+   <Button Content="Solicitar novo código" Click="Enviar_Click"/>
+  </StackPanel>
+  <TextBlock x:Name="Estado" TextWrapping="Wrap" Margin="0,12,0,0"/>
+ </StackPanel>
+</Window>

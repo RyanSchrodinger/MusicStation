@@ -10,7 +10,7 @@ namespace MusicStation.API.Controllers;
 [ApiController]
 [Route("api/seguranca-conta")]
 [EnableRateLimiting("seguranca-conta")]
-public sealed class SegurancaContaController(UserManager<Usuario> usuarios, EmailService email) : ControllerBase
+public sealed class SegurancaContaController(UserManager<Usuario> usuarios, EmailService email, ConfirmacaoEmailService confirmacao) : ControllerBase
 {
     [HttpPost("solicitar-confirmacao")]
     public async Task<IActionResult> SolicitarConfirmacao(EmailRequisicao dados)
@@ -18,18 +18,17 @@ public sealed class SegurancaContaController(UserManager<Usuario> usuarios, Emai
         var usuario = await usuarios.FindByEmailAsync(dados.Email.Trim());
         if (usuario is { Ativo: true, EmailConfirmed: false })
         {
-            var token = await usuarios.GenerateEmailConfirmationTokenAsync(usuario);
-            await email.EnviarAsync(usuario.Email!, "MusicStation - Confirmacao", "Token de confirmacao: " + token);
+            await confirmacao.EnviarAsync(usuario);
         }
         return Accepted();
     }
 
     [HttpPost("confirmar")]
-    public async Task<IActionResult> Confirmar(TokenRequisicao dados)
+    public async Task<IActionResult> Confirmar(CodigoConfirmacaoRequisicao dados)
     {
         var usuario = await usuarios.FindByEmailAsync(dados.Email.Trim());
         if (usuario is not { Ativo: true, EmailConfirmed: false }) return BadRequest();
-        return (await usuarios.ConfirmEmailAsync(usuario, dados.Token)).Succeeded ? NoContent() : BadRequest();
+        return await confirmacao.ConfirmarAsync(usuario, dados.Codigo) ? NoContent() : BadRequest();
     }
 
     [HttpPost("solicitar-recuperacao")]
@@ -55,5 +54,5 @@ public sealed class SegurancaContaController(UserManager<Usuario> usuarios, Emai
 }
 
 public sealed record EmailRequisicao([Required, EmailAddress, StringLength(256)] string Email);
-public sealed record TokenRequisicao([Required, EmailAddress, StringLength(256)] string Email, [Required, StringLength(2048)] string Token);
+public sealed record CodigoConfirmacaoRequisicao([Required, EmailAddress, StringLength(256)] string Email, [Required, RegularExpression("^[0-9]{6}$")] string Codigo);
 public sealed record RedefinirRequisicao([Required, EmailAddress, StringLength(256)] string Email, [Required, StringLength(2048)] string Token, [Required, StringLength(128, MinimumLength = 12)] string NovaSenha);

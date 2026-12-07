@@ -9,6 +9,7 @@ public static class ConfiguracaoSeguranca
     public static IServiceCollection AdicionarSegurancaConta(this IServiceCollection services)
     {
         services.AddScoped<EmailService>();
+        services.AddScoped<ConfirmacaoEmailService>();
         services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromMinutes(30));
         services.AddRateLimiter(o =>
         {

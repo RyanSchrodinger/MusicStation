@@ -14,7 +14,7 @@ namespace MusicStation.API.Controllers;
 [ApiController]
 [Route("api/administracao/administradores")]
 [Authorize(Policy = PermissoesSistema.GerenciarAdministradores)]
-public sealed class AdministradoresController(UserManager<Usuario> usuarios, MusicStationDbContext db, MusicStation.API.Seguranca.EmailService email, ILogger<AdministradoresController> logger) : ControllerBase
+public sealed class AdministradoresController(UserManager<Usuario> usuarios, MusicStationDbContext db, MusicStation.API.Seguranca.ConfirmacaoEmailService confirmacao, ILogger<AdministradoresController> logger) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> Listar(int pagina = 1)
@@ -55,9 +55,7 @@ public sealed class AdministradoresController(UserManager<Usuario> usuarios, Mus
         {
             var conta = await usuarios.FindByIdAsync(id.ToString());
             if (conta is not { Ativo: true, EmailConfirmed: false }) return false;
-            var token = await usuarios.GenerateEmailConfirmationTokenAsync(conta);
-            await email.EnviarAsync(conta.Email!, "MusicStation - Confirmação", "Token de confirmação: " + token);
-            return true;
+            return await confirmacao.EnviarAsync(conta);
         }
         catch (Exception ex)
         {
