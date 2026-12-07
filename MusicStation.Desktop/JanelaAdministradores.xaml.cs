@@ -52,47 +52,26 @@ public partial class JanelaAdministradores : UserControl
             if (!enviado) throw new InvalidOperationException("Conta criada, mas o e-mail não foi enviado. Não repita o cadastro; solicite nova confirmação.");
         }, "Administrador cadastrado. Confirme o e-mail antes do primeiro acesso.");
     }
-    private Guid? idEdicao;
     private async void Detalhes_Click(object sender, RoutedEventArgs e)
     {
-        if (!Conteudo.IsEnabled) return;
-        if (Lista.SelectedItem is not PainelViewModel.AdministradorDto item) { MessageBox.Show("Selecione uma conta na tabela."); return; }
-        await Executar(async () =>
-        {
-            FormularioCadastro.Visibility = Visibility.Collapsed; FormularioEdicao.Visibility = Visibility.Visible;
-            idEdicao = null; SalvarEdicao.IsEnabled = false; EstadoEdicao.Text = "Carregando...";
-            PainelViewModel.DetalhesAdministrador d;
-            try { d = await modelo.DetalharAdministradorAsync(item.Id); }
-            catch (Exception ex) { EstadoEdicao.Text = ex is InvalidOperationException ? ex.Message : "Falha ao consultar a API. Verifique a conexão."; return; }
-            idEdicao = d.Id;
-            EditarNome.Text = d.NomeCompleto; EditarUsuario.Text = d.UserName; EditarEmail.Text = d.Email;
-            EditarCargo.ItemsSource = Cargo.ItemsSource;
-            EditarCargo.SelectedItem = System.Linq.Enumerable.FirstOrDefault(d.Cargos);
-            EditarAtivo.IsChecked = d.Ativo; EditarMotivo.Clear();
-            ResumoConta.Text = $"Cadastro: {d.DataCriacao.ToLocalTime():g}\nÚltimo acesso: {d.UltimoAcesso?.ToLocalTime().ToString("g") ?? "Nunca"}\nE-mail: {(d.EmailConfirmed ? "Confirmado" : "Pendente")}\nCargos: {string.Join(", ", d.Cargos)}";
-            SalvarEdicao.IsEnabled = !System.Linq.Enumerable.Contains(d.Cargos, "SuperAdministrador");
-            EstadoEdicao.Text = SalvarEdicao.IsEnabled ? "" : "Conta protegida: somente consulta.";
-            FormularioCadastro.Visibility = Visibility.Collapsed; FormularioEdicao.Visibility = Visibility.Visible;
-        });
-    }
-    private void Voltar_Click(object sender, RoutedEventArgs e)
-    {
-        idEdicao = null; FormularioEdicao.Visibility = Visibility.Collapsed; FormularioCadastro.Visibility = Visibility.Visible;
-    }
-    private async void Salvar_Click(object sender, RoutedEventArgs e)
-    {
-        if (!Conteudo.IsEnabled || idEdicao is not Guid id || !SalvarEdicao.IsEnabled) return;
-        if (EditarCargo.SelectedItem is not string cargo || string.IsNullOrWhiteSpace(EditarMotivo.Text)) { EstadoEdicao.Text = "Selecione o cargo e informe a justificativa."; return; }
-        if (MessageBox.Show("Salvar alterações e invalidar as sessões desta conta?", "Confirmar", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (!Conteudo.IsEnabled || Lista.SelectedItem is not PainelViewModel.AdministradorDto item) return;
         Conteudo.IsEnabled = false;
         try
         {
-            await modelo.EditarAdministradorAsync(id, EditarNome.Text.Trim(), EditarUsuario.Text.Trim(), EditarEmail.Text.Trim(), cargo, EditarAtivo.IsChecked == true, EditarMotivo.Text.Trim());
-            EditarMotivo.Clear(); EstadoEdicao.Text = "Alterações salvas.";
-            try { await Carregar(); } catch { EstadoEdicao.Text = "Alterações salvas. Atualize a lista manualmente."; }
+            var janela = new DetalhesAdministradorWindow(modelo, item) { Owner = Window.GetWindow(this) };
+            janela.ShowDialog();
+            if (janela.Alterado) await Carregar();
         }
-        catch (InvalidOperationException ex) { EstadoEdicao.Text = ex.Message; }
-        catch (Exception) { EstadoEdicao.Text = "Não foi possível confirmar a alteração. Atualize os dados antes de repetir."; }
+        catch (Exception ex) { Estado.Text = ex is InvalidOperationException ? ex.Message : "Não foi possível abrir ou atualizar os detalhes."; }
         finally { Conteudo.IsEnabled = true; }
+    }
+    private void Linha_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (sender is DataGridRow linha && linha.Item is PainelViewModel.AdministradorDto)
+        {
+            Lista.SelectedItem = linha.Item;
+            e.Handled = true;
+            Detalhes_Click(sender, e);
+        }
     }
 }

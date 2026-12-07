@@ -65,6 +65,12 @@ public sealed partial class PainelViewModel
             throw new InvalidOperationException(resposta.Content.Headers.ContentType?.MediaType == "text/plain" && texto.Length < 1500 ? texto : $"Alteração recusada (HTTP {(int)resposta.StatusCode}). Confira os dados e suas permissões.");
         }
     }
+    public async Task ReenviarConfirmacaoAdministradorAsync(Guid id)
+    {
+        await RenovarSeNecessarioAsync();
+        using var resposta = await api.PostAsync($"api/administracao/administradores/{id}/reenviar-confirmacao", null);
+        if (!resposta.IsSuccessStatusCode) throw new InvalidOperationException($"Envio não concluído (HTTP {(int)resposta.StatusCode}). Confira a configuração SMTP e o estado da conta.");
+    }
     public sealed record ResultadoCadastro(Guid Id, bool EmailEnviado);
     public sealed record DetalhesAdministrador(Guid Id, string NomeCompleto, string UserName, string Email, bool Ativo, bool EmailConfirmed, DateTime DataCriacao, DateTime? UltimoAcesso, string[] Cargos);
     public sealed record AdministradorDto(Guid Id, string NomeCompleto, string UserName, string Email, bool Ativo, bool EmailConfirmed, string Cargo);
