@@ -38,7 +38,7 @@ public sealed partial class PainelViewModel
             using var resposta = await api.GetAsync($"{Rota}?pagina={PaginaAtual}" + (ExibirPessoas ? "&busca=" + Uri.EscapeDataString(Busca) : ""));
             if (!resposta.IsSuccessStatusCode) { EstadoLista = Erro(resposta); return; }
             if (ExibirPessoas)
-                Linhas = (await resposta.Content.ReadFromJsonAsync<PessoaDto[]>() ?? []).Select(x => new LinhaAdministrativa(x.Id, x.NomeCompleto, x.UserName + (x.Ativo ? " | Ativo" : " | Inativo"), x.DataCriacao.ToString("dd/MM/yyyy"), x.Ativo)).ToArray();
+                Linhas = (await resposta.Content.ReadFromJsonAsync<PessoaDto[]>() ?? []).Select(x => new LinhaAdministrativa(x.Id, x.NomeCompleto, x.UserName, x.DataCriacao.ToString("dd/MM/yyyy"), x.Ativo)).ToArray();
             else if (Pagina == "Profissionais")
                 Linhas = (await resposta.Content.ReadFromJsonAsync<ProfissionalDto[]>() ?? []).Select(x => new LinhaAdministrativa(x.UsuarioId, x.NomeArtistico, x.Descricao, "—")).ToArray();
             else if (Pagina == "Empresas")
