@@ -1,5 +1,6 @@
 using MusicStation.Infrastructure;
 using MusicStation.API.Autenticacao;
+using MusicStation.API.Seguranca;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +13,7 @@ builder.Services.AdicionarAutenticacaoMusicStation(builder.Configuration);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddScoped<EmailService>();
 builder.Services.AddSignalR();
 var app = builder.Build();
 
