@@ -41,6 +41,11 @@ public partial class PainelAdministrativo : Window
     {
         new ConfirmacaoEmailWindow { Owner = this }.ShowDialog();
     }
+    private void Clientes_Click(object sender, RoutedEventArgs e)
+    {
+        if (modelo.PodeGerenciarClientes)
+            new JanelaClientes(modelo) { Owner = this }.ShowDialog();
+    }
     private async void Entrar_Click(object sender, RoutedEventArgs e)
     {
         var senha = Senha.Password;

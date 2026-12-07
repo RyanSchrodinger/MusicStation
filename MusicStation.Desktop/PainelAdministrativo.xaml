@@ -43,6 +43,7 @@
      </Grid>
 </TabItem><TabItem Header="Notificações">     <Border Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="CENTRAL DE NOTIFICAÇÕES" Foreground="#A78BFA"/><TextBlock Text="{Binding NaoLidas, StringFormat='Não lidas: {0}'}" Margin="0,8"/><ListBox Height="180" ItemsSource="{Binding Notificacoes}" SelectedItem="{Binding NotificacaoSelecionada}"><ListBox.ItemTemplate><DataTemplate><StackPanel Margin="8"><TextBlock Text="{Binding Titulo}" FontWeight="Bold"/><TextBlock Text="{Binding Conteudo}" TextWrapping="Wrap"/></StackPanel></DataTemplate></ListBox.ItemTemplate></ListBox><Button Content="Marcar selecionada como lida" Command="{Binding LerNotificacao}"/></StackPanel></Border></TabItem></TabControl>
     </StackPanel>
+    <Button Content="Gestão de clientes" Click="Clientes_Click" Visibility="{Binding PodeGerenciarClientes, Converter={StaticResource Visibilidade}}" Margin="0,0,0,12"/>
     <ContentControl x:Name="AreaAdministradores" Visibility="{Binding ExibirAdministradores, Converter={StaticResource Visibilidade}}"/>
     <Border Visibility="{Binding ExibirResumo, Converter={StaticResource Visibilidade}}" Style="{StaticResource Cartao}"><StackPanel><TextBlock Text="Sessão administrativa" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="{Binding Nome}" Margin="0,12,0,4"/><TextBlock Text="{Binding Cargos}" TextWrapping="Wrap" Foreground="#B6A0FF"/></StackPanel></Border>
     <Border Style="{StaticResource Cartao}" Visibility="{Binding ExibirLista, Converter={StaticResource Visibilidade}}">
