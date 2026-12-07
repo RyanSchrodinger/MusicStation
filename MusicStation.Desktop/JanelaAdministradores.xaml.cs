@@ -1,8 +1,9 @@
 using System;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 namespace MusicStation.Desktop;
-public partial class JanelaAdministradores : Window
+public partial class JanelaAdministradores : UserControl
 {
     private readonly PainelViewModel modelo;
     private int pagina = 1, quantidade;

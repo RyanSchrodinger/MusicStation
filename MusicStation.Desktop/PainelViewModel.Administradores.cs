@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 namespace MusicStation.Desktop;
 public sealed partial class PainelViewModel
 {
+    public bool ExibirAdministradores => Pagina == "Administradores" && PodeGerenciarAdministradores;
     public bool PodeGerenciarAdministradores => sessao?.Conta.Cargos.Contains("SuperAdministrador") == true;
     public async Task<AdministradorDto[]> ListarAdministradoresAsync(int pagina)
     {

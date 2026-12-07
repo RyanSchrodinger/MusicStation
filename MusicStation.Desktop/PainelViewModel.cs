@@ -28,7 +28,7 @@ public sealed partial class PainelViewModel : INotifyPropertyChanged
     public PainelViewModel()
     {
         ConfigurarComunicacao();
-        Navegar = new Comando(async p => { if (!Disponivel || Ocupado) return; Pagina = p?.ToString() ?? "Visão geral"; PaginaAtual = 1; Atualizar(); await CarregarPaginaAsync(); });
+        Navegar = new Comando(async p => { if (!Disponivel || Ocupado || (p?.ToString() == "Administradores" && !PodeGerenciarAdministradores)) { Atualizar(); return; } Pagina = p?.ToString() ?? "Visão geral"; PaginaAtual = 1; Atualizar(); await CarregarPaginaAsync(); });
         Recarregar = new Comando(async _ => await CarregarPaginaAsync());
         Proxima = new Comando(async _ => { if (!Ocupado && Linhas.Length == 20) { PaginaAtual++; await CarregarAsync(); } });
         Anterior = new Comando(async _ => { if (!Ocupado && PaginaAtual > 1) { PaginaAtual--; await CarregarAsync(); } });
