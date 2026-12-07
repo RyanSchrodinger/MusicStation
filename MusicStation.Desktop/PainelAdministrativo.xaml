@@ -35,6 +35,7 @@
      <Button Content="Verificar profissionais" Command="{Binding Navegar}" CommandParameter="Profissionais"/>
      <Button Content="Verificar empresas" Command="{Binding Navegar}" CommandParameter="Empresas"/>
      <Button Content="Auditoria" Command="{Binding Navegar}" CommandParameter="Auditoria"/>
+     <Button Content="Administradores" Click="Administradores_Click" Visibility="{Binding PodeGerenciarAdministradores, Converter={StaticResource Visibilidade}}"/>
      <Button Content="Comunicação" Command="{Binding Navegar}" CommandParameter="Comunicação"/>
     </StackPanel></DockPanel></Border>
    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="36"><TextBlock Text="MUSICSTATION  /  CENTRAL ADMINISTRATIVA" Foreground="#A78BFA" FontSize="12" Margin="0,0,0,18"/><TextBlock Text="{Binding Pagina}" FontSize="32" FontWeight="Bold"/><TextBlock Text="{Binding Descricao}" Foreground="#B8B4CC" Margin="0,12,0,24" TextWrapping="Wrap"/>

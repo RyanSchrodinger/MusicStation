@@ -9,6 +9,11 @@ public partial class PainelAdministrativo : Window
         Loaded += (_, _) => modelo.IniciarTempoReal();
         Closed += async (_, _) => await modelo.EncerrarTempoRealAsync();
     }
+    private void Administradores_Click(object sender, RoutedEventArgs e)
+    {
+        if (!modelo.PodeGerenciarAdministradores) return;
+        new JanelaAdministradores(modelo) { Owner = this }.ShowDialog();
+    }
     private async void Entrar_Click(object sender, RoutedEventArgs e)
     {
         var senha = Senha.Password;
