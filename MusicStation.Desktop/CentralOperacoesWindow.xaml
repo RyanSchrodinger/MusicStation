@@ -5,7 +5,7 @@
   <WrapPanel Grid.Row="1" Margin="0,0,0,16">
    <ComboBox x:Name="Modulo" Width="190" DisplayMemberPath="Nome" SelectionChanged="Modulo_Changed" Margin="0,0,12,0"/>
    <TextBox x:Name="Busca" Width="250" MaxLength="120" Margin="0,0,12,0" ToolTip="Nome ou identificador"/>
-   <Button Content="Pesquisar" Click="Pesquisar_Click" Margin="0,0,8,0"/><Button Content="Atualizar" Click="Atualizar_Click"/>
+   <Button Content="Pesquisar" Click="Pesquisar_Click" Margin="0,0,8,0"/><Button Content="Atualizar" Click="Atualizar_Click"/><Button x:Name="Financeiro" Content="Indicadores financeiros" Click="Financeiro_Click" Margin="8,0,0,0"/>
   </WrapPanel>
   <DataGrid Grid.Row="2" x:Name="Tabela" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" SelectionMode="Single" MouseDoubleClick="Detalhes_Click">
    <DataGrid.Columns><DataGridTextColumn Header="Nome" Binding="{Binding Nome}" Width="2*"/><DataGridTextColumn Header="Situação" Binding="{Binding Status}" Width="*"/><DataGridTextColumn Header="Valor (R$)" Binding="{Binding Valor, StringFormat=N2}" Width="*"/><DataGridTextColumn Header="Quantidade" Binding="{Binding Quantidade}" Width="*"/><DataGridTextColumn Header="Referência" Binding="{Binding Referencia}" Width="2*"/></DataGrid.Columns>

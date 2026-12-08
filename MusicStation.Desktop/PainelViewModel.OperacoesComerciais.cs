@@ -23,4 +23,14 @@ public sealed partial class PainelViewModel
         if (!resposta.IsSuccessStatusCode) throw new InvalidOperationException(Erro(resposta));
         return await resposta.Content.ReadFromJsonAsync<PaginaOperacional>() ?? throw new InvalidOperationException("Resposta inválida.");
     }
+    public bool PodeConsultarFinanceiro => sessao?.Conta.Cargos.Any(c => c is "SuperAdministrador" or "Financeiro") == true;
+    public sealed record IndicadoresComerciais(int Locacoes, int Contratacoes, int Pedidos, int Pendentes, int Aprovados, int Recusados, decimal ValorAprovado);
+    public async Task<IndicadoresComerciais> ConsultarIndicadoresComerciaisAsync()
+    {
+        if (!PodeConsultarFinanceiro) throw new InvalidOperationException("Módulo não autorizado.");
+        await RenovarSeNecessarioAsync();
+        using var resposta = await api.GetAsync("api/administracao/indicadores-comerciais");
+        if (!resposta.IsSuccessStatusCode) throw new InvalidOperationException(Erro(resposta));
+        return await resposta.Content.ReadFromJsonAsync<IndicadoresComerciais>() ?? throw new InvalidOperationException("Resposta inválida.");
+    }
 }

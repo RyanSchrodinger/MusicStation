@@ -1,0 +1,16 @@
+<Window x:Class="MusicStation.Desktop.IndicadoresComerciaisWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="MusicStation | Financeiro" Width="820" Height="530" WindowStartupLocation="CenterOwner" Background="#101016" Foreground="#F4F4FA">
+ <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="24">
+  <TextBlock Text="FINANCEIRO" Foreground="#A78BFA"/>
+  <TextBlock Text="Indicadores comerciais" FontSize="28" FontWeight="SemiBold"/>
+  <TextBlock Text="Pagamentos simulados — não representam receita real." Foreground="#B9B9CC" Margin="0,8,0,20"/>
+  <UniformGrid Columns="2">
+   <Border Background="#1B1B25" CornerRadius="10" Padding="18" Margin="4"><StackPanel><TextBlock Text="Valor aprovado (simulado)"/><TextBlock Text="{Binding ValorAprovado, StringFormat=N2}" FontSize="30" Foreground="#86EFAC"/></StackPanel></Border>
+   <Border Background="#1B1B25" CornerRadius="10" Padding="18" Margin="4"><StackPanel><TextBlock Text="Solicitações pendentes"/><TextBlock Text="{Binding Pendentes}" FontSize="30" Foreground="#FCD34D"/></StackPanel></Border>
+   <Border Background="#1B1B25" CornerRadius="10" Padding="18" Margin="4"><StackPanel><TextBlock Text="Locações"/><TextBlock Text="{Binding Locacoes}" FontSize="26"/></StackPanel></Border>
+   <Border Background="#1B1B25" CornerRadius="10" Padding="18" Margin="4"><StackPanel><TextBlock Text="Contratações"/><TextBlock Text="{Binding Contratacoes}" FontSize="26"/></StackPanel></Border>
+   <Border Background="#1B1B25" CornerRadius="10" Padding="18" Margin="4"><StackPanel><TextBlock Text="Pedidos"/><TextBlock Text="{Binding Pedidos}" FontSize="26"/></StackPanel></Border>
+   <Border Background="#1B1B25" CornerRadius="10" Padding="18" Margin="4"><StackPanel><TextBlock Text="Pagamentos aprovados / recusados"/><StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Aprovados}" Foreground="#86EFAC" FontSize="26"/><TextBlock Text=" / " FontSize="26"/><TextBlock Text="{Binding Recusados}" Foreground="#FCA5A5" FontSize="26"/></StackPanel></StackPanel></Border>
+  </UniformGrid>
+  <Button x:Name="Atualizar" Content="Atualizar indicadores" Click="Atualizar_Click" Margin="4,12,4,4"/><TextBlock x:Name="Estado" TextWrapping="Wrap" Margin="4"/>
+ </StackPanel></ScrollViewer>
+</Window>

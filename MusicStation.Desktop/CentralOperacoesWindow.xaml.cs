@@ -14,6 +14,7 @@ public partial class CentralOperacoesWindow : Window
     {
         this.modelo = modelo;
         InitializeComponent();
+        Financeiro.Visibility = modelo.PodeConsultarFinanceiro ? Visibility.Visible : Visibility.Collapsed;
         Modulo.ItemsSource = modelo.ModulosOperacionais;
         Loaded += (_, _) => Modulo.SelectedIndex = 0;
     }
@@ -40,5 +41,10 @@ public partial class CentralOperacoesWindow : Window
     {
         if (Tabela.SelectedItem is not PainelViewModel.LinhaOperacional item) return;
         MessageBox.Show(this, $"Identificador: {item.Id}\nNome: {item.Nome}\nReferência: {item.Referencia}\nSituação: {item.Status}\nValor: {item.Valor:N2}\nQuantidade: {item.Quantidade}", "Detalhes do registro");
+    }
+    private void Financeiro_Click(object sender, RoutedEventArgs e)
+    {
+        if (ocupado || !modelo.PodeConsultarFinanceiro) return;
+        new IndicadoresComerciaisWindow(modelo) { Owner = this }.ShowDialog();
     }
 }
